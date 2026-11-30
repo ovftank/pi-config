@@ -61,12 +61,7 @@ export function renderPaneActions(view) {
         pane: pane.pane,
       }),
     )
-    .child(renderPaneButton(view, pane, "zoom", zoomGlyph, "pane.zoom", { pane: pane.pane }))
-    .child(
-      renderPaneButton(view, pane, "close-pane", GLYPH.closePane, "pane.close", {
-        pane: pane.pane,
-      }),
-    );
+    .child(renderPaneButton(view, pane, "zoom", zoomGlyph, "pane.zoom", { pane: pane.pane }));
 }
 
 /**

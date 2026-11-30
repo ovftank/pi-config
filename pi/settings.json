@@ -1,16 +1,18 @@
 {
   "$schema": "https://pi.dev/schemas/settings.schema.json",
-  "defaultModel": "swe-2-high",
+  "defaultModel": "gpt-6-luna",
   "defaultProjectTrust": "always",
-  "defaultProvider": "devin",
+  "defaultProvider": "openai-codex",
   "defaultThinkingLevel": "high",
+  "defaultTools": ["-bash", "+powershell"],
   "doubleEscapeAction": "none",
   "editorPaddingX": 1,
   "enableSkillCommands": true,
   "fullscreenScrollbar": "always",
+  "lastChangelogVersion": "1.7.0",
   "terminal": {
     "hyperlinks": true,
-    "images": "auto",
+    "images": "kitty",
     "showImages": true,
     "trueColor": true
   },
@@ -21,11 +23,5 @@
   "images": {
     "blockImages": false
   },
-  "packages": [
-    "npm:devin-sub"
-  ],
-  "lastChangelogVersion": "1.6.0",
-  "extensionChangelogVersions": {
-    "{\"source\":\"npm:devin-sub\",\"scope\":\"user\"}": "0.2.2"
-  }
+  "packages": []
 }
