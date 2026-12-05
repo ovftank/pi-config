@@ -40,19 +40,6 @@ function Install-Folder {
     }
 }
 
-function Add-NpmAllowScripts {
-    param([string[]]$Names)
-
-    $existing = @()
-    $npmrc = Join-Path $env:USERPROFILE '.npmrc'
-    if (Test-Path $npmrc) {
-        $match = Select-String -Path $npmrc -Pattern '^allow-scripts\s*=\s*(.+)$' | Select-Object -Last 1
-        if ($match) { $existing = $match.Matches[0].Groups[1].Value -split ',' | Where-Object { $_ } }
-    }
-    $merged = @($existing + $Names | Select-Object -Unique)
-    npm config set "allow-scripts=$($merged -join ',')" --location=user
-}
-
 function Add-ToUserPath {
     param([string]$Dir)
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -192,13 +179,14 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
         Write-Warning "Skipping npm update: $_"
     }
 
-    Write-Step 'Allowing npm install scripts...'
+    Write-Step 'Allowing all npm install scripts...'
     try {
-        Add-NpmAllowScripts -Names @('@opencode/cli')
+        npm config set dangerously-allow-all-scripts true --location=user
+        if ($LASTEXITCODE -ne 0) { throw "npm config exited $LASTEXITCODE" }
         Complete-Step 'npm install scripts allowed'
     }
     catch {
-        Write-Warning "Skipping allow-scripts: $_"
+        Write-Warning "Skipping allow-all-scripts: $_"
     }
 }
 
