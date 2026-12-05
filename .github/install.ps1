@@ -194,7 +194,7 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
 
     Write-Step 'Allowing npm install scripts...'
     try {
-        Add-NpmAllowScripts -Names @('@opencode/cli', 'protobufjs')
+        Add-NpmAllowScripts -Names @('@opencode/cli')
         Complete-Step 'npm install scripts allowed'
     }
     catch {
@@ -206,8 +206,8 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
     if (-not (Get-Command pi -ErrorAction SilentlyContinue)) {
         Write-Step 'Installing pi...'
         try {
-            npm install -g --allow-scripts=protobufjs '@earendil-works/pi-coding-agent'
-            if ($LASTEXITCODE -ne 0) { throw "npm install exited $LASTEXITCODE" }
+            & powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://pi.dev/install.ps1 | iex"
+            if ($LASTEXITCODE -ne 0) { throw "pi installer exited $LASTEXITCODE" }
             Update-SessionPath
         }
         catch {
