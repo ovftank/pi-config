@@ -40,6 +40,19 @@ function Install-Folder {
     }
 }
 
+function Add-NpmAllowScripts {
+    param([string[]]$Names)
+
+    $existing = @()
+    $npmrc = Join-Path $env:USERPROFILE '.npmrc'
+    if (Test-Path $npmrc) {
+        $match = Select-String -Path $npmrc -Pattern '^allow-scripts\s*=\s*(.+)$' | Select-Object -Last 1
+        if ($match) { $existing = $match.Matches[0].Groups[1].Value -split ',' | Where-Object { $_ } }
+    }
+    $merged = @($existing + $Names | Select-Object -Unique)
+    npm config set "allow-scripts=$($merged -join ',')" --location=user
+}
+
 function Add-ToUserPath {
     param([string]$Dir)
     $userPath = [Environment]::GetEnvironmentVariable('Path', 'User')
@@ -167,13 +180,33 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
 }
 if (Get-Command node -ErrorAction SilentlyContinue) {
     Complete-Step 'Node.js ready'
+
+    Write-Step 'Updating npm...'
+    try {
+        npm install -g npm@latest
+        if ($LASTEXITCODE -ne 0) { throw "npm update exited $LASTEXITCODE" }
+        Update-SessionPath
+        Complete-Step 'npm ready'
+    }
+    catch {
+        Write-Warning "Skipping npm update: $_"
+    }
+
+    Write-Step 'Allowing npm install scripts...'
+    try {
+        Add-NpmAllowScripts -Names @('@opencode/cli', 'protobufjs')
+        Complete-Step 'npm install scripts allowed'
+    }
+    catch {
+        Write-Warning "Skipping allow-scripts: $_"
+    }
 }
 
 if (Get-Command node -ErrorAction SilentlyContinue) {
     if (-not (Get-Command pi -ErrorAction SilentlyContinue)) {
         Write-Step 'Installing pi...'
         try {
-            npm install -g '@earendil-works/pi-coding-agent'
+            npm install -g --allow-scripts=protobufjs '@earendil-works/pi-coding-agent'
             if ($LASTEXITCODE -ne 0) { throw "npm install exited $LASTEXITCODE" }
             Update-SessionPath
         }
@@ -183,6 +216,23 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
     }
     if (Get-Command pi -ErrorAction SilentlyContinue) {
         Complete-Step 'pi ready'
+    }
+}
+
+if (Get-Command node -ErrorAction SilentlyContinue) {
+    if (-not (Get-Command opencode -ErrorAction SilentlyContinue)) {
+        Write-Step 'Installing opencode...'
+        try {
+            npm install -g --allow-scripts=@opencode/cli '@opencode/cli'
+            if ($LASTEXITCODE -ne 0) { throw "npm install exited $LASTEXITCODE" }
+            Update-SessionPath
+        }
+        catch {
+            Write-Warning "Skipping opencode: $_"
+        }
+    }
+    if (Get-Command opencode -ErrorAction SilentlyContinue) {
+        Complete-Step 'opencode ready'
     }
 }
 
