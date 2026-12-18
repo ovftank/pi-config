@@ -8,9 +8,8 @@ try {
 catch {}
 
 $ConfigRepository = 'https://github.com/ovftank/pi-config.git'
-$HerdrAppDir = Join-Path $env:USERPROFILE '.config\herdr-app'
+$RexConfigDir = Join-Path $env:LOCALAPPDATA 'Superlogical\Rex'
 $PiDir = Join-Path $env:USERPROFILE '.pi\agent'
-$Generated = @('gpui-kit.d.ts', 'herdr.d.ts', 'jsconfig.json')
 
 function Assert-Command {
     param([string]$Name)
@@ -34,7 +33,6 @@ function Install-Folder {
     param([string]$Source, [string]$Destination)
 
     Get-ChildItem -LiteralPath $Source -Recurse -File | ForEach-Object {
-        if ($Generated -contains $_.Name) { return }
         $relative = $_.FullName.Substring($Source.Length).TrimStart('\', '/')
         Install-File -Source $_.FullName -Destination (Join-Path $Destination $relative)
     }
@@ -228,18 +226,11 @@ if (Get-Command node -ErrorAction SilentlyContinue) {
     }
 }
 
-if (-not (Get-Command herdr-app -ErrorAction SilentlyContinue)) {
-    Write-Step 'Installing herdr-app...'
-    try {
-        Invoke-Expression (Invoke-RestMethod -UseBasicParsing 'https://releases.herdr.dev/app/install.ps1') 6>$null
-        Update-SessionPath
-    }
-    catch {
-        Write-Warning "Skipping herdr-app: $_"
-    }
+if (Get-Command rex -ErrorAction SilentlyContinue) {
+    Complete-Step 'rex ready'
 }
-if (Get-Command herdr-app -ErrorAction SilentlyContinue) {
-    Complete-Step 'herdr-app ready'
+else {
+    Write-Warning 'Skipping rex: rex is not installed (alpha, see https://www.superlogical.com/rex/docs/installation)'
 }
 
 $tmpDir = Join-Path ([IO.Path]::GetTempPath()) "pi-config-$PID"
@@ -251,16 +242,8 @@ try {
     $ErrorActionPreference = $prevErrorAction
     if ($LASTEXITCODE -ne 0) { throw "git clone failed with exit code $LASTEXITCODE" }
 
-    Write-Step 'Installing herdr-app window config...'
-    New-Item -ItemType Directory -Force -Path $HerdrAppDir | Out-Null
-
-    foreach ($file in @('settings.json', 'keys.json')) {
-        Install-File -Source (Join-Path $tmpDir "herdr-app\$file") -Destination (Join-Path $HerdrAppDir $file)
-    }
-
-    foreach ($folder in @('layouts', 'themes', 'mods')) {
-        Install-Folder -Source (Join-Path $tmpDir "herdr-app\$folder") -Destination (Join-Path $HerdrAppDir $folder)
-    }
+    Write-Step 'Installing rex config...'
+    Install-File -Source (Join-Path $tmpDir 'rex\config.ini') -Destination (Join-Path $RexConfigDir 'config.ini')
 
     Write-Step 'Installing pi config...'
     New-Item -ItemType Directory -Force -Path $PiDir | Out-Null
@@ -275,13 +258,7 @@ try {
 
     Complete-Step "  pi config in $PiDir"
 
-    if (Get-Command herdr-app -ErrorAction SilentlyContinue) {
-        foreach ($mod in Get-ChildItem -LiteralPath (Join-Path $HerdrAppDir 'mods') -Directory) {
-            herdr-app check $mod.FullName | Where-Object { $_ -like 'check passed*' } | ForEach-Object { Complete-Step "  $_" }
-        }
-    }
-
-    Complete-Step "Done. pi config in $PiDir, herdr-app config in $HerdrAppDir"
+    Complete-Step "Done. pi config in $PiDir, rex config in $RexConfigDir"
 }
 finally {
     Remove-Item $tmpDir -Recurse -Force -ErrorAction SilentlyContinue

@@ -4,7 +4,7 @@
 
 # pi-config
 
-My [pi](https://pi.dev/) + [herdr](https://herdr.dev/) setup.
+My [pi](https://pi.dev/) + [rex](https://www.superlogical.com/rex/) setup.
 
 **[Live Demo](https://ovftank.github.io/pi-config/)**
 
@@ -61,22 +61,11 @@ powershell -NoProfile -ExecutionPolicy Bypass -Command "irm https://raw.githubus
 | Delete word  | <kbd>Ctrl</kbd>+<kbd>Backspace</kbd> / <kbd>Ctrl</kbd>+<kbd>Delete</kbd> |
 | Undo         | <kbd>Ctrl</kbd>+<kbd>Z</kbd>                                             |
 
-### herdr
+### rex
 
-**Keybinds**
-
-| Action              | Keys                                                                             |
-| ------------------- | -------------------------------------------------------------------------------- |
-| New tab             | <kbd>Ctrl</kbd>+<kbd>T</kbd>                                                     |
-| Close tab           | <kbd>Ctrl</kbd>+<kbd>W</kbd>                                                     |
-| Next / previous tab | <kbd>Ctrl</kbd>+<kbd>Tab</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> |
-| Jump to tab 1–9     | <kbd>Ctrl</kbd>+<kbd>1</kbd>…<kbd>9</kbd>                                        |
-| Paste               | <kbd>Ctrl</kbd>+<kbd>V</kbd> / <kbd>Ctrl</kbd>+<kbd>Shift</kbd>+<kbd>V</kbd>     |
-
-**Mouse**
-
-| Action       | How                       |
-| ------------ | ------------------------- |
-| Rename a tab | double-click the tab      |
-| Reorder tabs | drag a tab                |
-| Switch tabs  | scroll over the tab strip |
+| Action              | Keys                                                                           |
+| ------------------- | ------------------------------------------------------------------------------ |
+| New tab             | <kbd>Super</kbd>+<kbd>T</kbd>                                                   |
+| Close tab           | <kbd>Super</kbd>+<kbd>W</kbd>                                                   |
+| Next / previous tab | <kbd>Super</kbd>+<kbd>Tab</kbd> / <kbd>Super</kbd>+<kbd>Shift</kbd>+<kbd>Tab</kbd> |
+| Jump to tab 1–9     | <kbd>Super</kbd>+<kbd>1</kbd>…<kbd>9</kbd>                                      |
