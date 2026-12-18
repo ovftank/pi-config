@@ -156,10 +156,14 @@ if (-not (Get-Command node -ErrorAction SilentlyContinue)) {
         $nodeFeatures = 'NodeRuntime,npm,EnvironmentPathNode,EnvironmentPathNpmModules'
         $nodeMsi = Join-Path ([IO.Path]::GetTempPath()) "node-$nodeVersion-x64.msi"
         Invoke-WebRequest -UseBasicParsing "https://nodejs.org/dist/$nodeVersion/node-$nodeVersion-x64.msi" -OutFile $nodeMsi
-        $install = Start-Process msiexec.exe -ArgumentList '/i', "`"$nodeMsi`"", '/qn', '/norestart', "ADDLOCAL=$nodeFeatures" -Wait -PassThru
+        Write-Host '  Accept the UAC prompt to install Node.js' -ForegroundColor DarkGray
+        $install = Start-Process msiexec.exe -ArgumentList '/i', "`"$nodeMsi`"", '/qn', '/norestart', "ADDLOCAL=$nodeFeatures" -Verb RunAs -Wait -PassThru
         Remove-Item $nodeMsi -Force -ErrorAction SilentlyContinue
-        if ($install.ExitCode -ne 0) { throw "msiexec exited $($install.ExitCode) - needs an elevated shell" }
         Update-SessionPath
+        $exitCode = try { $install.ExitCode } catch { $null }
+        if ($exitCode -ne 0 -and -not (Get-Command node -ErrorAction SilentlyContinue)) {
+            throw "msiexec exited $exitCode - accept the UAC prompt to install Node.js"
+        }
     }
     catch {
         Write-Warning "Skipping Node.js: $_"
